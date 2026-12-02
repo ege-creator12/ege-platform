@@ -167,8 +167,8 @@ test('wrong choices get clear feedback and the correct pattern answer',()=>{
  assert.match(app.main.innerHTML,/lumi-answer-wrong/);
 });
 test('new cache names prevent serving stale individual activities offline',()=>{
-  assert.match(fs.readFileSync('public/sw.js','utf8'),/lumi-root-v16/);
-  assert.match(fs.readFileSync('public/lumi/sw.js','utf8'),/lumi-sub-v14/);
+  assert.match(fs.readFileSync('public/sw.js','utf8'),/lumi-root-v17/);
+  assert.match(fs.readFileSync('public/lumi/sw.js','utf8'),/lumi-sub-v15/);
   for (const worker of ['public/sw.js','public/lumi/sw.js']){
     assert.match(fs.readFileSync(worker,'utf8'),/specialized\.js/);
     assert.match(fs.readFileSync(worker,'utf8'),/specialized\.css/);
@@ -236,4 +236,17 @@ test('optional companion, scene and pose are saved locally; focus hides home com
  const s=JSON.parse(app.storage.get('lumi-support-v1'));assert.equal(s.pet,'fox');assert.equal(s.petPose,'play');assert.equal(s.petScene,'moon');
  app.click('hub');assert.match(app.main.innerHTML,/Лисёнок/);app.click('focus-mode');assert.doesNotMatch(app.main.innerHTML,/lumi-pet-home/);
  app.click('petroom');app.click('pet-select','none');assert.equal(JSON.parse(app.storage.get('lumi-support-v1')).pet,'none');
+});
+
+test('realistic pet portraits are bundled and persist across pose/scene changes',()=>{
+ const app=boot(path.resolve('public/specialized.js'));
+ app.click('petroom');
+ for(const k of ['fox','cat','rabbit']){
+  assert.match(app.main.innerHTML,new RegExp('pet-'+k+'\\.webp'));
+  assert.ok(fs.existsSync('public/pet-'+k+'.webp'));
+  assert.deepEqual(fs.readFileSync('public/pet-'+k+'.webp'),fs.readFileSync('public/lumi/pet-'+k+'.webp'));
+  app.click('pet-select',k);app.click('pet-pose','play');app.click('petScene','moon');
+  assert.match(app.main.innerHTML,/pet-scene-moon/);assert.match(app.main.innerHTML,/lumi-pet-ball/);
+ }
+ app.click('hub');assert.match(app.main.innerHTML,/pet-rabbit\.webp/);
 });

@@ -114,3 +114,53 @@ body.lumi-winter:not(.lumi-quiet):not(.lumi-focus-mode) .lumi-winter-card,body.l
 @media(prefers-reduced-motion:reduce){.lumi-winter-card,.lumi-winter-hero,.lumi-winter-pet{transition:none!important;transform:none!important}}
 
 .lumi-winter-fox{background:url('./winter-fox.svg') center/cover no-repeat}.lumi-fox-fallback{visibility:hidden}.lumi-winter-pet:has(.lumi-winter-fox) .lumi-pet-picture{min-height:180px}
+
+/* Winter photographic edition. Native photos, frosted glass, optional low-amplitude motion. */
+body.lumi-winter{
+ --bg:#172e35;--panel:#214650d9;--control:#35545de8;--line:#c6e4e575;--ink:#f4faf8;--muted:#e0edeb;--accent:#c5f0e2;
+ background:#203943;
+}
+body.lumi-winter::before{
+ content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;
+ background:linear-gradient(180deg,#0d303c73,#0a2b36bd),url('./winter-photo.jpg') center 62%/cover no-repeat,url('./winter-cabin.svg') center/cover no-repeat;
+}
+body.lumi-winter{isolation:isolate}
+body.lumi-winter.lumi-focus-mode::before{display:none}
+body.lumi-winter .top,body.lumi-winter .lumi-winter-pet,body.lumi-winter .lumi-winter-progress,body.lumi-winter .lumi-winter-card{
+ background:linear-gradient(130deg,#20434edc,#315966c9);
+ border:1px solid #c6e6e681;
+ box-shadow:0 10px 24px #071b2540,inset 0 1px 0 #f1ffff28;
+}
+@supports ((backdrop-filter:blur(12px)) or (-webkit-backdrop-filter:blur(12px))){
+ body.lumi-winter .top,body.lumi-winter .lumi-winter-pet,body.lumi-winter .lumi-winter-progress,body.lumi-winter .lumi-winter-card{
+ background:linear-gradient(130deg,#20434ecd,#315966aa);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+}
+body.lumi-winter .lumi-winter-hero{background:linear-gradient(90deg,#153844ec,#244c54b8 54%,#284b5255),url('./winter-photo.jpg') center 60%/cover no-repeat,url('./winter-cabin.svg') center/cover no-repeat,#32606a}
+body.lumi-winter .lumi-winter-copy strong{font-family:Georgia,serif;text-shadow:0 1px 4px #071b254d}
+body.lumi-winter .lumi-winter-copy small{color:#e4efed}
+body.lumi-winter .lumi-winter-icon{background:radial-gradient(ellipse at 50% 70%,#bbdfd826,transparent 72%);border:1px solid #c5e3df23}
+.lumi-pet-portrait{position:relative;overflow:hidden;border-radius:16px;background:#41606a;aspect-ratio:1;display:grid;place-items:center}
+.lumi-pet-photo{display:block;width:100%;height:100%;object-fit:cover;aspect-ratio:1;max-width:none;image-rendering:auto}
+.lumi-pet-portrait.pet-scene-room .lumi-pet-photo{filter:sepia(.13) saturate(.95) brightness(1.05)}
+.lumi-pet-portrait.pet-scene-moon .lumi-pet-photo{filter:brightness(.78) saturate(.85) hue-rotate(7deg)}
+.lumi-pet-ball{position:absolute;width:18%;aspect-ratio:1;bottom:10%;left:10%;border-radius:50%;background:radial-gradient(circle at 30% 25%,#dfcfab,#94714b 78%);box-shadow:0 4px 8px #0005;border:1px solid #d5c19d}
+.lumi-winter-pet .lumi-pet-picture{min-height:0!important;align-self:center;max-height:none;overflow:visible}
+.lumi-winter-pet .lumi-pet-portrait{border:1px solid #d4efeb55;box-shadow:0 8px 18px #122c3544;border-radius:16px}
+.lumi-pet-choice{overflow:hidden}.lumi-pet-choice .lumi-pet-portrait{width:100%;border-radius:12px}
+.lumi-pet-big{max-width:320px}.lumi-pet-big .lumi-pet-portrait{width:100%}
+.lumi-pet-big .lumi-pet-photo{width:100%;height:auto}
+body.lumi-winter .lumi-winter-card{position:relative;overflow:hidden}
+body.lumi-winter .lumi-winter-card::before{content:"";position:absolute;pointer-events:none;inset:0;background:linear-gradient(115deg,transparent 24%,#d1f6ef12 48%,transparent 72%);opacity:.7}
+@keyframes lumi-glass-drift{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+@keyframes lumi-winter-enter{from{opacity:.55;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:no-preference){
+ body.lumi-winter:not(.lumi-quiet):not(.lumi-focus-mode) .lumi-home .lumi-winter-card{animation:lumi-glass-drift 9s ease-in-out infinite!important}
+ body.lumi-winter:not(.lumi-quiet):not(.lumi-focus-mode) .lumi-home .lumi-winter-card:nth-child(3n+2){animation-delay:-3s!important}
+ body.lumi-winter:not(.lumi-quiet):not(.lumi-focus-mode) .lumi-home .lumi-winter-card:nth-child(3n){animation-delay:-6s!important}
+ body.lumi-winter:not(.lumi-quiet):not(.lumi-focus-mode) .lumi-home .lumi-winter-hero,body.lumi-winter:not(.lumi-quiet):not(.lumi-focus-mode) .lumi-home .lumi-winter-pet{animation:lumi-winter-enter .42s ease-out both!important}
+ body.lumi-winter:not(.lumi-quiet):not(.lumi-focus-mode) .lumi-home .lumi-winter-card:focus,body.lumi-winter:not(.lumi-quiet):not(.lumi-focus-mode) .lumi-home .lumi-winter-card:hover{animation:none!important;transform:none}
+}
+body.lumi-quiet .lumi-winter-card,body.lumi-focus-mode .lumi-winter-card{animation:none!important;transform:none!important}
+@media(prefers-reduced-motion:reduce){.lumi-winter-card,.lumi-winter-hero,.lumi-winter-pet{animation:none!important;transform:none!important}}
+@media(max-width:780px){body.lumi-winter::before{background-position:center,center 60%,center}body.lumi-winter .lumi-winter-hero{padding:24px}.lumi-winter-pet .lumi-pet-picture{max-height:none}.lumi-winter-pet .lumi-pet-portrait{max-width:180px;margin:auto}.lumi-pet-big{max-width:280px}.lumi-pet-choice .lumi-pet-portrait{max-width:180px}.lumi-winter-pet .lumi-pet-detail{align-self:center}}
+@media(max-width:420px){body.lumi-winter .lumi-winter-hero{padding:20px}.lumi-winter-pet{grid-template-columns: minmax(0,1.05fr) minmax(0,1fr)}.lumi-winter-pet h3{font-size:1.15rem}}

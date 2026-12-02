@@ -56,3 +56,6 @@ Render Static Site: **Build Command** `npm install && npm run build`, **Publish 
 
 ## Развёртывание вместо прежней платформы
 Рабочая ветка содержит только LUMI. Node web service: `npm install`, `npm start`; static site: `npm install && npm run build`, каталог `dist`. Приложение не подключается к прежней БД и не изменяет её. Никаких старых API, авторизации или учебного контента в текущей ветке нет. История Git сохранена для восстановления при необходимости.
+
+### Winter photographic edition
+Pet portraits are original generated illustrations, locally bundled as optimized WebP (180×180). Forest photograph: [Spruce trees covered with snow winter time](https://commons.wikimedia.org/wiki/File:Spruce_trees_covered_with_snow_winter_time.jpg), public domain. The server/build downloads it into both public entry points; if download fails, a local scenic image is used. No external image request is made by the browser. Photo is cached when available; all pets work offline. Motion is limited to the home screen and can be disabled in settings, focus mode, or OS reduced-motion preference. The portraits are static; interaction changes the scene tint and status.
