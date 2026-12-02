@@ -84,9 +84,9 @@ function winterProgress(){
  return '<div class="lumi-winter-progress"><div><span>Выполнено заданий</span><strong>'+solved+'</strong></div><div><span>Подсказки</span><strong>'+hints+'</strong></div><div><span>Твой темп</span><strong>Без таймеров</strong></div><button class="lumi-btn" data-lumi="parent">Мой прогресс →</button></div>';
 }
 function hub(){
- var core=[['spatial','3D · Пространство','Создавай объёмные модели и решай пространственные задачи.'],['logic','Лаборатория логики','Исследуй закономерности и решай головоломки.'],['route','Маршруты и решения','Планируй путь, обходи препятствия и собирай ключи.'],['petroom','Тихий уголок','Отдохни, побудь в спокойном месте.','rest'],['petroom','Питомцы','Выбери компаньона и уютную обстановку.'],['comfort','Мой комфорт','Подстрой пространство под себя.']];
+ var core=[['autism','Направления РАС','Подбери занятия по навыкам и потребностям.','comfort'],['spatial','3D · Пространство','Создавай объёмные модели и решай пространственные задачи.'],['logic','Лаборатория логики','Исследуй закономерности и решай головоломки.'],['route','Маршруты и решения','Планируй путь, обходи препятствия и собирай ключи.'],['petroom','Тихий уголок','Отдохни, побудь в спокойном месте.','rest'],['petroom','Питомцы','Выбери компаньона и уютную обстановку.'],['comfort','Мой комфорт','Подстрой пространство под себя.']];
  var extra=[['patterns','Узоры и внимание','Найди закономерность.'],['practice','Собери по шагам','Выстрой последовательность действий.'],['board','Сказать о потребности','Карточки общения и помощи.'],['schedule','Сначала — потом','Создай понятный план дня.'],['situations','Что мне поможет?','Найди подходящий вариант поддержки.']];
- layout('Мой маршрут','Выбери занятие и комфортный уровень сложности.','<div class="lumi-winter-top"><section class="lumi-welcome lumi-winter-hero"><div class="lumi-welcome-copy"><span class="lumi-winter-brand">'+winterIcon('comfort')+'<span>LUMI</span></span><p class="lumi-winter-tagline">Спокойное пространство для развития</p><h2>Добро пожаловать<br>в LUMI!</h2><p>Исследуй, учись, создавай и решай задачи в своём темпе — в спокойной и вдохновляющей атмосфере.</p><div class="lumi-menu">'+btn('spatial','▷ Начать')+btn('profile','Настроить')+'</div></div></section>'+petHome()+'</div>'+winterProgress()+winterCards(core)+'<section class="lumi-winter-more"><h2>Ещё занятия</h2>'+winterCards(extra)+'</section><p class="lumi-home-note">Можно остановиться в любой момент. LUMI — образовательная среда, а не медицинский тест.</p>');
+ layout('Мой маршрут','Выбери занятие и комфортный уровень сложности.','<div class="lumi-winter-top"><section class="lumi-welcome lumi-winter-hero"><div class="lumi-welcome-copy"><span class="lumi-winter-brand">'+winterIcon('comfort')+'<span>LUMI</span></span><p class="lumi-winter-tagline">Спокойное пространство для развития</p><h2>Добро пожаловать<br>в LUMI!</h2><p>Исследуй, учись, создавай и решай задачи в своём темпе — в спокойной и вдохновляющей атмосфере.</p><div class="lumi-menu">'+btn('autism','▷ Начать')+btn('profile','Настроить')+'</div></div></section>'+petHome()+'</div>'+winterProgress()+winterCards(core)+'<section class="lumi-winter-more"><h2>Ещё занятия</h2>'+winterCards(extra)+'</section><p class="lumi-home-note">Можно остановиться в любой момент. LUMI — образовательная среда, а не медицинский тест.</p>');
 }
 function card(label,action,pressed){
  return '<button class="lumi-comm" type="button" data-lumi="'+action+'" data-value="'+esc(label)+'" aria-pressed="'+(!!pressed)+'">'+(settings.symbols?'<span class="lumi-symbol" aria-hidden="true">'+esc(symbols[label]||'●')+'</span>':'')+'<span>'+esc(label)+'</span></button>';
@@ -439,13 +439,13 @@ function logicTask(){var t=LOGIC_BANK[logicLevel-1][logicIndex];return {q:t[0],n
 function logic(){
  var t=logicTask(),opts=t.choices.map(function(o,i){return '<button type="button" class="lumi-tile lumi-logic-option'+(logicPick===i?(o.correct?' lumi-answer-correct':' lumi-answer-wrong'):'')+'" data-lumi="logic-answer" data-value="'+i+'" aria-pressed="'+(logicPick===i)+'"><span class="lumi-number">'+(i+1)+'</span><strong>'+esc(o.value)+'</strong></button>'}).join('');
  layout('Лаборатория логики','Решай задачи по фактам и условиям. Подсказки доступны, а скорость не оценивается.',panel('Выбери сложность',levelButtons('logic-level',logicLevel))+panel('Задача '+(logicIndex+1)+' / '+LOGIC_BANK[logicLevel-1].length,'<h2 class="lumi-logic-question">'+esc(t.q)+'</h2><div class="lumi-options">'+opts+'</div>'+
- (logicPick>=0?'<div role="status" class="lumi-message '+(t.choices[logicPick].correct?'lumi-feedback-good':'lumi-feedback-wrong')+'">'+(t.choices[logicPick].correct?'Верно! '+esc(t.note):'Проверь условия ещё раз. Можно выбрать другой ответ или открыть подсказку.')+'</div>':'')+(logicHint?'<p class="lumi-caption">'+esc(t.note)+'</p>':'')+'<div class="lumi-menu">'+btn('logic-hint','Подсказка')+btn('logic-read','Озвучить')+btn('logic-next','Следующая задача →')+'</div>'));
+ (logicPick>=0?'<div role="status" class="lumi-message '+(t.choices[logicPick].correct?'lumi-feedback-good':'lumi-feedback-wrong')+'">'+(t.choices[logicPick].correct?'Верно! '+esc(t.note):'Проверь условия ещё раз. Можно выбрать другой ответ или открыть подсказку.')+'</div>':'')+(logicHint?'<p class="lumi-caption">'+esc(t.note)+'</p>':'')+'<div class="lumi-menu">'+btn('logic-hint','Подсказка')+btn('logic-read','Озвучить')+(logicSolved?btn('logic-next','Следующая задача →'):'<button type="button" class="lumi-btn" disabled>Следующая задача · сначала реши эту</button>')+'</div>'));
 }
 function logicAction(act,val){
  var t=logicTask(),n=Number(val);
  if(act==='logic-level'){if(Number.isInteger(n)&&n>=1&&n<=4){logicLevel=n;resetLogic()}}
  else if(act==='logic-answer'){if(!Number.isInteger(n)||n<0||n>=t.choices.length||logicSolved)return;logicPick=n;stat('logic','actions');if(t.choices[n].correct){logicSolved=true;stat('logic','solved')}}
- else if(act==='logic-next'){logicIndex=(logicIndex+1)%LOGIC_BANK[logicLevel-1].length;logicPick=-1;logicHint=false;logicSolved=false}
+ else if(act==='logic-next'){if(!logicSolved)return;logicIndex=(logicIndex+1)%LOGIC_BANK[logicLevel-1].length;logicPick=-1;logicHint=false;logicSolved=false}
  else if(act==='logic-hint'){logicHint=true;stat('logic','hints')}
  else if(act==='logic-read'){speak(t.q+'. '+t.choices.map(function(o){return o.value}).join('. '));return}
  render();
@@ -517,13 +517,134 @@ function petAction(act,val){
  save();render();
 }
 
-function render(){if(view==='petroom')petRoom();else if(view==='route')routeGame();else if(view==='spatial')spatial();else if(view==='logic')logic();else if(view==='practice')practice();else if(view==='board')board();else if(view==='schedule')schedule();else if(view==='situations')situations();else if(view==='patterns')patterns();else if(view==='comfort')comfort();else if(view==='profile')profile();else if(view==='parent')parent();else hub()}
+
+/* Individual skills catalog. Educational, not diagnostic. No speech or eye contact requirement. */
+var SKILL_DOMAINS=[
+ ['communicate','Общение и понимание речи','Выбор символов и сообщений. Можно отвечать без голоса.','board'],
+ ['learn','Наглядное обучение','Сопоставление предметов, категорий и признаков.','patterns'],
+ ['memory','Внимание и рабочая память','Запоминай порядок символов в собственном темпе.','spatial'],
+ ['daily','Самостоятельность и планирование','Собирай последовательности бытовых действий.','practice'],
+ ['flex','Гибкость мышления','Меняй правила сортировки и ищи подходящие решения.','logic'],
+ ['social','Общение и личные границы','Просьбы, согласие, отказ и уточнение непонятного.','situations'],
+ ['sensory','Сенсорный комфорт','Выбирай способы сделать обстановку удобнее.','comfort']
+];
+var SKILL_BANK={
+ communicate:[
+ ['Ты хочешь пить. Какое сообщение передаёт это?',['💧 Вода','📚 Книга','🧥 Куртка'],0,'Можно показать карточку воды, произнести слово или воспользоваться своим способом общения.'],
+ ['Задание непонятно. Как попросить объяснить?',['✅ Готово','❔ Объясни, пожалуйста','🎵 Музыка'],1,'Просьба об объяснении помогает получить информацию.'],
+ ['Ты хочешь прекратить игру. Как это показать?',['⏸ Перерыв','➕ Ещё','▶ Продолжить'],0,'Перерыв можно попросить в любое время.'],
+ ['Ты хочешь выбрать книгу, а не мяч. Как сообщить?',['⚽ Мяч','📕 Книга','👟 Обувь'],1,'Выбери символ нужного предмета.'],
+ ['Тебе нужна помощь открыть коробку. Как сказать?',['Закрой окно','Помоги открыть коробку','Я уже закончил'],1,'Можно уточнить, какое действие нужно выполнить.'],
+ ['Ты не расслышал инструкцию. Что поможет сообщить об этом?',['Повтори, пожалуйста','Мне нужна другая книга','До свидания'],0,'Просить повторить — нормальный способ уточнить информацию.'],
+ ['Взрослый предлагает занятие, которое ты не хочешь. Как отказаться?',['Да, хочу','Нет, спасибо','Ещё раз'],1,'Отказ — допустимый ответ.'],
+ ['Ты хочешь сначала отдохнуть, а потом продолжить. Выбери сообщение.',['Сначала перерыв, потом игра','Сразу продолжим','Закончил навсегда'],0,'Так можно сообщить план из двух действий.']
+ ],
+ learn:[
+ ['Найди такой же символ: 🍎',['🍐','🍎','🍌'],1,'Сравни изображение с образцом.'],
+ ['Найди такой же символ: 🚲',['🚲','🚗','🚌'],0,'Нужен велосипед, как в образце.'],
+ ['Выбери предмет для рисования.',['🧦 Носок','✏ Карандаш','🥄 Ложка'],1,'Карандашом можно рисовать.'],
+ ['Что относится к одежде?',['🍎 Яблоко','🧥 Куртка','🚂 Поезд'],1,'Куртка — одежда.'],
+ ['Выбери предмет, который одновременно круглый и используется в игре.',['⚽ Мяч','📕 Книга','🥄 Ложка'],0,'Мяч соответствует обоим признакам.'],
+ ['Что не относится к транспорту?',['Автобус','Поезд','Тарелка'],2,'Тарелка не используется для перевозки людей или грузов.'],
+ ['Найди пару по назначению: замок — ?',['Ключ','Карандаш','Чашка'],0,'Подходящий ключ может открыть замок.'],
+ ['В коробке только принадлежности для письма. Что можно туда положить?',['Ручку','Шарф','Яблоко'],0,'Ручка относится к принадлежностям для письма.']
+ ],
+ social:[
+ ['Друг прямо сказал: «Не хочу обниматься». Как уважить его ответ?',['Не обнимать','Обнять всё равно','Уговаривать, пока согласится'],0,'Отказ нужно уважать.'],
+ ['Ты хочешь взять чужую игрушку. Что сделать сначала?',['Взять без спроса','Спросить разрешение','Спрятать игрушку'],1,'Вещь принадлежит другому человеку.'],
+ ['Человек сказал непонятную фразу. Как узнать, что он имел в виду?',['Попросить объяснить','Решить за него','Обязательно согласиться'],0,'Не нужно угадывать чужие мысли.'],
+ ['Тебя просят смотреть в глаза, но это неприятно. Что можно сообщить?',['Мне удобнее слушать без зрительного контакта','Я должен терпеть','Мне нельзя слушать'],0,'Слушать можно и без зрительного контакта.'],
+ ['Друг хочет поиграть, а ты хочешь побыть один. Как выразить своё желание?',['Согласиться против желания','Сказать, что сейчас нужен отдых','Забрать его вещи'],1,'У тебя есть право на личное время.'],
+ ['Собеседник не ответил сразу. Что известно точно?',['Он злится','Он не ответил пока','Он больше не хочет общаться'],1,'По одному молчанию нельзя точно узнать чувства.'],
+ ['Два ребёнка хотят разные игры. Как договориться без принуждения?',['Обсудить варианты или играть отдельно','Заставить другого согласиться','Отобрать игру'],0,'Можно искать общий вариант, но соглашаться необязательно.'],
+ ['Ты попросил не трогать твои вещи, а человек продолжает. Что поможет защитить границы?',['Повторить просьбу и обратиться за помощью','Молчать, даже если неприятно','Отдать все вещи'],0,'Обращаться за помощью допустимо.']
+ ],
+ sensory:[
+ ['Звук слишком громкий. Какой способ может уменьшить шум?',['Сделать звук громче','Уменьшить громкость или использовать наушники','Добавить ещё звук'],1,'Это пример поддержки; выбирай только удобные тебе способы.'],
+ ['Экран неприятно яркий. Что может помочь?',['Увеличить яркость','Включить мигание','Уменьшить яркость'],2,'Яркость можно настроить под себя.'],
+ ['Движущиеся картинки отвлекают. Что можно изменить?',['Отключить анимацию','Ускорить анимацию','Добавить вспышки'],0,'Режим фокуса убирает лишние эффекты.'],
+ ['Ты устал от задания. Как сделать паузу?',['Обязательно закончить','Нажать «Перерыв»','Ускориться'],1,'Остановиться можно без штрафа.'],
+ ['В комнате шумно и хочется тишины. Что можно попросить?',['Побыть в более тихом месте','Включить дополнительные звуки','Не менять ничего обязательно'],0,'Можно попросить изменить обстановку.'],
+ ['Ткань неприятна на ощупь. Как сообщить о потребности?',['Попросить другую удобную одежду','Скрывать дискомфорт','Обязательно носить эту ткань'],0,'Сенсорный комфорт важен.'],
+ ['Тебе сложно читать длинную инструкцию. Как облегчить задачу?',['Добавить ещё длинный текст','Разделить инструкцию на шаги','Убрать все инструкции'],1,'Короткие шаги могут уменьшить нагрузку.'],
+ ['Другу нравится свет, который тебе неприятен. Как найти решение?',['Обсудить освещение и выбрать удобное место','Обязательно терпеть','Решить, что друг неправ'],0,'Потребности могут различаться; можно искать подходящее решение.']
+ ]
+};
+var DAILY_BANK=[
+ ['Собери рюкзак',['Посмотреть список','Положить нужные вещи','Закрыть рюкзак']],
+ ['Отправь письмо',['Написать сообщение','Проверить адрес','Отправить']],
+ ['Подготовь рисунок',['Взять бумагу','Нарисовать рисунок','Убрать материалы']],
+ ['Собери пазл',['Разложить детали','Соединить подходящие детали','Проверить картинку']],
+ ['Возьми книгу в библиотеке',['Найти книгу','Оформить выдачу','Прочитать книгу','Вернуть книгу']],
+ ['Подготовься к поездке',['Узнать время отправления','Собрать нужные вещи','Прийти на остановку','Сесть в нужный транспорт']],
+ ['Выполни проект',['Прочитать условие','Выбрать материалы','Собрать модель','Проверить результат','Убрать рабочее место']],
+ ['Сохрани документ',['Открыть редактор','Написать текст','Выбрать имя файла','Сохранить','Проверить сохранённый файл']]
+];
+var MEMORY_BANK=[['🌲','⭐'],['🍎','🔷'],['🐈','🌙','🌲'],['🔵','⭐','🔶'],['🌲','🔶','🌙','🐈'],['⭐','🍎','🔵','🌲'],['🔶','🌲','⭐','🐈','🌙'],['🍎','🔵','🌲','🔶','⭐']];
+var FLEX_ITEMS=[['🔴','круг','красный'],['🔵','круг','синий'],['🟥','квадрат','красный'],['🟦','квадрат','синий'],['🔺','треугольник','красный'],['🔹','ромб','синий']];
+var skillDomain='communicate',skillIndex=0,skillSelection=[],skillPhase='study',skillSolved=false,skillFeedback='',skillHint=false,skillLevel=1,skillWrong=-1,skillCredited=false;
+function skillReset(){skillSelection=[];skillPhase='study';skillSolved=false;skillFeedback='';skillHint=false;skillWrong=-1;skillCredited=false}
+function skillTitle(){return SKILL_DOMAINS.find(function(d){return d[0]===skillDomain})[1]}
+function skillOptions(title,desc,act){return '<button type="button" class="lumi-tile lumi-catalog-tile" data-lumi="skill-open" data-value="'+act+'"><strong>'+esc(title)+'</strong><small>'+esc(desc)+'</small><span class="lumi-tile-link">Начать →</span></button>'}
+function autismHub(){
+ var cards=SKILL_DOMAINS.map(function(d){return skillOptions(d[1],d[2],d[0])}).join('');
+ var profiles=[
+ ['6A02.0 · без нарушения интеллектуального развития, функциональный язык сохранён или нарушен незначительно','Планирование, гибкость, границы и комфорт.',['daily','flex','social','sensory']],
+ ['6A02.1 · с нарушением интеллектуального развития, функциональный язык сохранён или нарушен незначительно','Наглядные задания, короткие шаги и общение.',['learn','daily','communicate']],
+ ['6A02.2 · без нарушения интеллектуального развития, с нарушением функционального языка','Карточки общения плюс сложные познавательные задания по выбору.',['communicate','memory','flex']],
+ ['6A02.3 · с нарушением интеллектуального развития и функционального языка','Наглядные задания, коммуникация и бытовые последовательности.',['communicate','learn','daily']],
+ ['6A02.5 · с нарушением интеллектуального развития, функциональный язык почти или полностью отсутствует','Доступное общение, выбор предметов и комфорт. Не требуется произносить слова.',['communicate','learn','sensory']],
+ ['6A02.Y / 6A02.Z · другие уточнённые / неуточнённые варианты','Выбирай направления по реальным потребностям, без привязки к коду.',['communicate','learn','memory','daily','flex','social','sensory']]
+ ];
+ layout('Направления РАС','Выбирай навыки, которые хочется развивать. Все направления доступны каждому.',panel('Игры по направлениям','<div class="lumi-grid">'+cards+'</div>')+panel('Общение всегда доступно','<p>Карточки для выражения реальных потребностей не являются тестом. Можно отказаться, попросить помощь или перерыв.</p><div class="lumi-menu">'+btn('board','Карточки общения')+btn('comfort','Мой комфорт')+'</div>')+
+ '<details class="lumi-panel"><summary>Для взрослых · классификация МКБ-11 и подбор занятий</summary><p>Это справочник, а не диагностика. Код не определяет способности ребёнка. Предложенные занятия — только варианты, не назначения. Не нужно выбирать или сохранять диагноз.</p>'+profiles.map(function(p){return '<section class="lumi-skill-profile"><h3>'+esc(p[0])+'</h3><p>'+esc(p[1])+'</p><div class="lumi-menu">'+p[2].map(function(k){return btn('skill-open',SKILL_DOMAINS.find(function(d){return d[0]===k})[1],k)}).join('')+'</div></section>'}).join('')+'<p>МКБ-11 также учитывает утрату ранее освоенных навыков; при такой утрате нужна профессиональная оценка. Источники: <a href="https://www.who.int/news-room/fact-sheets/detail/Autism-spectrum-disorders" target="_blank" rel="noopener noreferrer">ВОЗ</a>, <a href="https://www.nice.org.uk/guidance/cg170/chapter/recommendations" target="_blank" rel="noopener noreferrer">NICE</a>, <a href="https://icd.who.int/browse/2026-01/mms/en" target="_blank" rel="noopener noreferrer">МКБ-11</a>.</p></details>');
+}
+function skillTask(){var i=skillIndex+(skillLevel-1)*4;if(skillDomain==='daily')return DAILY_BANK[i];if(skillDomain==='memory')return MEMORY_BANK[i];if(skillDomain==='flex'){var j=i%FLEX_ITEMS.length,rule=i%2?'цвет':'форма',target=FLEX_ITEMS[j],key=rule==='цвет'?2:1,choices=FLEX_ITEMS.filter(function(_,n){return n!==j}),good=choices.findIndex(function(x){return x[key]===target[key]});if(good<0){rule='цвет';key=2;good=choices.findIndex(function(x){return x[key]===target[key]})}var opts=[choices[good]].concat(choices.filter(function(x){return x[key]!==target[key]}).slice(0,2));return ['Образец: '+target[0]+' '+target[2]+' '+target[1]+'. Найди другой символ с таким же признаком: '+rule+'.',opts.map(function(x){return x.join(' ')}),0,'Сравни только '+rule+', остальные признаки могут отличаться.']}return SKILL_BANK[skillDomain][i]}
+function skillChoice(label,i,used){return '<button type="button" class="lumi-tile lumi-skill-option'+(skillWrong===i?' lumi-answer-wrong':'')+'" data-lumi="skill-pick" data-value="'+i+'"'+(used?' disabled':'')+'><strong>'+esc(label)+'</strong></button>'}
+function skillGame(){
+ var t=skillTask(),inner='',question='',opts=[];
+ if(skillDomain==='daily'){
+  question=t[0]+'. Расставь шаги в правильном порядке.';var order=t[1].map(function(_,i){return i}).reverse();if(skillIndex%2)order.push(order.shift());
+  inner='<div class="lumi-skill-sequence">'+(skillSelection.length?skillSelection.map(function(i,n){return '<div>'+(n+1)+'. '+esc(t[1][i])+'</div>'}).join(''):'<p>Выбранные шаги появятся здесь.</p>')+'</div><div class="lumi-options">'+order.map(function(i){return skillChoice(t[1][i],i,skillSelection.includes(i)||skillSolved)}).join('')+'</div><div class="lumi-menu">'+btn('skill-undo','Отменить шаг')+btn('skill-check','Проверить порядок')+'</div>';
+ }else if(skillDomain==='memory'){
+  question='Запомни порядок символов. Нажми «Готов», когда будешь готов.';
+  var pool=['🌲','⭐','🍎','🔷','🚲','🔵','🔶','🐈','🌙'];
+  inner=skillPhase==='study'?'<div class="lumi-skill-symbols">'+t.map(function(x){return '<span>'+x+'</span>'}).join('')+'</div>'+btn('skill-ready','Готов'):'<div class="lumi-skill-symbols">'+skillSelection.map(function(i){return '<span>'+pool[i]+'</span>'}).join('')+'</div><div class="lumi-skill-memory">'+pool.map(function(x,i){return skillChoice(x,i,skillSolved)}).join('')+'</div><div class="lumi-menu">'+btn('skill-undo','Отменить шаг')+btn('skill-study','Посмотреть образец снова')+btn('skill-check','Проверить')+'</div>';
+ }else{
+  question=t[0];opts=rotateChoices(t[1],t[2],skillIndex+skillLevel);inner='<div class="lumi-options">'+opts.map(function(o,i){return skillChoice(o.value,i,skillSolved)}).join('')+'</div>';
+ }
+ var tip=skillDomain==='daily'?'Подумай, какой шаг необходим перед следующим.':skillDomain==='memory'?'Можно посмотреть образец снова, сколько потребуется.':t[3];
+ layout(skillTitle(),'Уровень и темп выбираешь ты. Можно вернуться в каталог или сделать перерыв.',panel('Сложность','<div class="lumi-menu">'+[1,2].map(function(n){return '<button class="lumi-btn" data-lumi="skill-level" data-value="'+n+'" aria-pressed="'+(skillLevel===n)+'">'+(n===1?'Старт':'Развитие')+'</button>'}).join('')+'</div>')+panel('Задание '+(skillIndex+1)+' / 4','<h2>'+esc(question)+'</h2>'+inner+(skillFeedback?'<div role="status" class="lumi-message '+(skillSolved?'lumi-feedback-good':'lumi-feedback-wrong')+'">'+esc(skillFeedback)+'</div>':'')+(skillHint?'<p class="lumi-caption">'+esc(tip)+'</p>':'')+'<div class="lumi-menu">'+btn('skill-hint','Подсказка')+btn('skill-read','Озвучить')+(skillSolved?btn('skill-next','Следующее задание →'):'<button class="lumi-btn" disabled>Сначала реши задание</button>')+btn('autism','Все направления')+btn('board','Перерыв / помощь')+'</div>'));
+}
+function skillWin(note){skillSolved=true;skillFeedback='Верно! '+note;if(!skillCredited){stat('skill-'+skillDomain,'solved');skillCredited=true}}
+function skillAction(act,val){
+ if(act==='skill-open'){if(!SKILL_DOMAINS.some(function(d){return d[0]===val}))return;skillDomain=val;skillIndex=0;skillLevel=1;skillReset();open('skillgame');return}
+ if(view!=='skillgame')return;
+ var t=skillTask(),n=Number(val),name='skill-'+skillDomain;
+ if(act==='skill-level'){if(n!==1&&n!==2)return;skillLevel=n;skillIndex=0;skillReset()}
+ else if(act==='skill-next'){if(!skillSolved)return;skillIndex=(skillIndex+1)%4;skillReset()}
+ else if(act==='skill-hint'){if(!skillHint)stat(name,'hints');skillHint=true}
+ else if(act==='skill-read'){speak(skillDomain==='daily'?t[0]:skillDomain==='memory'?'Запомни порядок символов.':t[0]);return}
+ else if(act==='skill-ready'){if(skillDomain==='memory'&&!skillSolved){skillPhase='recall';skillSelection=[];skillFeedback=''}}
+ else if(act==='skill-study'){if(skillDomain==='memory'&&!skillSolved){skillPhase='study';skillSelection=[];skillFeedback=''}}
+ else if(act==='skill-undo'){if(!skillSolved){skillSelection.pop();skillFeedback=''}}
+ else if(act==='skill-pick'&&!skillSolved&&Number.isInteger(n)&&n>=0){
+  if(skillDomain==='daily'){if(n<t[1].length&&!skillSelection.includes(n)){skillSelection.push(n);skillFeedback=''}}
+  else if(skillDomain==='memory'){if(skillPhase==='recall'&&n<9&&skillSelection.length<t.length){skillSelection.push(n);skillFeedback=''}}
+  else{var o=rotateChoices(t[1],t[2],skillIndex+skillLevel);if(n>=o.length)return;stat(name,'actions');if(o[n].correct){skillWrong=-1;skillWin(t[3])}else{skillWrong=n;skillFeedback='Этот вариант не подходит к условию. Попробуй ещё или воспользуйся подсказкой.'}}
+ }
+ else if(act==='skill-check'&&!skillSolved){if(skillDomain==='daily'){stat(name,'actions');if(skillSelection.length===t[1].length&&skillSelection.every(function(x,i){return x===i}))skillWin('Последовательность собрана.');else skillFeedback='Порядок пока отличается. Можно отменить шаги и попробовать снова.'}else if(skillDomain==='memory'&&skillPhase==='recall'){stat(name,'actions');var pool=['🌲','⭐','🍎','🔷','🚲','🔵','🔶','🐈','🌙'];if(skillSelection.length===t.length&&skillSelection.every(function(x,i){return pool[x]===t[i]}))skillWin('Порядок символов совпал.');else skillFeedback='Порядок пока отличается. Можно посмотреть образец снова.'}}
+ render();
+}
+
+function render(){if(view==='autism')autismHub();else if(view==='skillgame')skillGame();else if(view==='petroom')petRoom();else if(view==='route')routeGame();else if(view==='spatial')spatial();else if(view==='logic')logic();else if(view==='practice')practice();else if(view==='board')board();else if(view==='schedule')schedule();else if(view==='situations')situations();else if(view==='patterns')patterns();else if(view==='comfort')comfort();else if(view==='profile')profile();else if(view==='parent')parent();else hub()}
 document.addEventListener('click',function(e){
  if(e.target.closest('[data-act]')){main.classList.remove('lumi-active');lastRenderedView=null;}
  var b=e.target.closest('[data-lumi]');if(!b)return;
  e.preventDefault();e.stopPropagation();
  var act=b.getAttribute('data-lumi'),val=b.getAttribute('data-value');
- if(['hub','board','schedule','situations','patterns','practice','spatial','logic','route','petroom','comfort','profile','parent'].includes(act)){open(act);return}
+ if(['hub','board','schedule','situations','patterns','practice','spatial','logic','route','petroom','comfort','profile','parent','autism'].includes(act)){open(act);return}
+ if(act.indexOf('skill-')===0){skillAction(act,val);return}
  if(act.indexOf('pet-')===0){petAction(act,val);return}
  if(act.indexOf('route-')===0){routeAction(act,val);return}
  if(act.indexOf('space-')===0){spaceAction(act,val);return}

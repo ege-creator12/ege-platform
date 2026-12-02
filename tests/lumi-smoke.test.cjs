@@ -167,8 +167,8 @@ test('wrong choices get clear feedback and the correct pattern answer',()=>{
  assert.match(app.main.innerHTML,/lumi-answer-wrong/);
 });
 test('new cache names prevent serving stale individual activities offline',()=>{
-  assert.match(fs.readFileSync('public/sw.js','utf8'),/lumi-root-v17/);
-  assert.match(fs.readFileSync('public/lumi/sw.js','utf8'),/lumi-sub-v15/);
+  assert.match(fs.readFileSync('public/sw.js','utf8'),/lumi-root-v18/);
+  assert.match(fs.readFileSync('public/lumi/sw.js','utf8'),/lumi-sub-v16/);
   for (const worker of ['public/sw.js','public/lumi/sw.js']){
     assert.match(fs.readFileSync(worker,'utf8'),/specialized\.js/);
     assert.match(fs.readFileSync(worker,'utf8'),/specialized\.css/);
@@ -250,3 +250,5 @@ test('realistic pet portraits are bundled and persist across pose/scene changes'
  }
  app.click('hub');assert.match(app.main.innerHTML,/pet-rabbit\.webp/);
 });
+
+test('logic never advances without a correct answer; new domains are selectable',()=>{const app=boot(path.resolve('public/specialized.js'));app.click('logic');let old=app.main.innerHTML;app.click('logic-next');assert.equal(app.main.innerHTML,old);app.click('logic-answer','0');old=app.main.innerHTML;app.click('logic-next');assert.equal(app.main.innerHTML,old);app.click('logic-answer','2');app.click('logic-next');assert.match(app.main.innerHTML,/Задача 2/);app.click('autism');assert.match(app.main.innerHTML,/6A02.5/);for(const d of ['communicate','learn','memory','daily','flex','social','sensory']){app.click('skill-open',d);assert.match(app.main.innerHTML,/Задание 1/);old=app.main.innerHTML;app.click('skill-next');assert.equal(app.main.innerHTML,old)}});
