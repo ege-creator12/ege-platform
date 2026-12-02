@@ -3,7 +3,7 @@
 (function(){
 'use strict';
 var KEY='lumi-support-v1';
-var BASE={symbols:true,density:3,guided:true,calm:true,large:false,interest:'animals',kit:['Перерыв','Тихое место'],stats:{},customSteps:[],customIcons:[],contrast:false,challenge:1,speechRate:'normal',skin:'dark',focus:false,pet:'none',petScene:'forest',petPose:'rest'};
+var BASE={symbols:true,density:3,guided:true,calm:true,large:false,interest:'animals',kit:['Перерыв','Тихое место'],stats:{},customSteps:[],customIcons:[],contrast:false,challenge:1,speechRate:'normal',skin:'dark',focus:false,winter:true,pet:'none',petScene:'forest',petPose:'rest'};
 var symbols={'Помоги':'🤝','Перерыв':'⏸','Нет':'✋','Да':'✓','Больно':'⚕','Вода':'💧','Туалет':'🚻','Тише':'🔇','Ещё':'＋','Готово':'✓','Не понимаю':'?','Хочу играть':'🧩','Хочу побыть один':'◯','Не трогай меня':'✋','Мне страшно':'!','Слишком ярко':'☼','Я хочу выбрать':'◈','Тихое место':'🏡','Наушники':'🎧','Попить воды':'💧','Потянуться':'↗','Погулять':'🌳','Посидеть одному':'◯','Попросить помощи':'🤝','Мягкая игрушка':'🧸'};
 var BOARD_CORE=['Помоги','Нет','Перерыв','Больно','Вода','Туалет','Тише','Да'];
 var BOARD_MORE=['Ещё','Готово','Не понимаю','Хочу играть','Хочу побыть один','Не трогай меня','Мне страшно','Слишком ярко','Я хочу выбрать'];
@@ -45,7 +45,7 @@ function btn(act,title,val){return '<button type="button" class="lumi-btn" data-
 function stat(name,key){var item=settings.stats[name]||{actions:0,hints:0,solved:0};item[key]=(item[key]||0)+1;settings.stats[name]=item;save()}
 function speak(msg){if(!('speechSynthesis' in window)||typeof SpeechSynthesisUtterance==='undefined')return;var synth=window.speechSynthesis,utter=new SpeechSynthesisUtterance(msg);utter.lang='ru-RU';utter.rate=({slow:.73,normal:.9,clear:1}[settings.speechRate]||.9);var voices=typeof synth.getVoices==='function'?synth.getVoices():[];var russian=voices.find(function(v){return /^ru([-_]|$)/i.test(v.lang)&&v.localService})||voices.find(function(v){return /^ru([-_]|$)/i.test(v.lang)});if(russian)utter.voice=russian;synth.cancel();synth.speak(utter)}
 function layout(title,intro,inner){
- if(document.body&&document.body.classList){document.body.classList.toggle('lumi-night',settings.skin!=='light');document.body.classList.toggle('lumi-quiet',settings.calm);document.body.classList.toggle('lumi-focus-mode',settings.focus);}
+ if(document.body&&document.body.classList){document.body.classList.toggle('lumi-night',settings.skin!=='light');document.body.classList.toggle('lumi-quiet',settings.calm);document.body.classList.toggle('lumi-focus-mode',settings.focus);document.body.classList.toggle('lumi-winter',settings.winter!==false&&settings.skin!=='light');}
  var focusNode=document.activeElement;
  var focusAct=focusNode&&typeof focusNode.getAttribute==='function'?focusNode.getAttribute('data-lumi'):null;
  var focusValue=focusNode&&typeof focusNode.getAttribute==='function'?focusNode.getAttribute('data-value'):null;
@@ -54,7 +54,7 @@ function layout(title,intro,inner){
  if(typeof document.querySelectorAll==='function'){
   document.querySelectorAll('[data-nav]').forEach(function(node){node.setAttribute('aria-current','false')});
   var mainRoute=document.querySelector('.navbtn[data-lumi="hub"]');
-  if(mainRoute)mainRoute.setAttribute('aria-current','page');
+  if(mainRoute&&view==='hub')mainRoute.setAttribute('aria-current','page');document.querySelectorAll('.navbtn[data-lumi]').forEach(function(n){n.setAttribute('aria-current',n.getAttribute('data-lumi')===view?'page':'false')});
  }
  main.innerHTML='<section class="lumi-app'+(view==='hub'?' lumi-home':'')+(settings.calm?' lumi-calm':'')+(settings.large?' lumi-large':'')+(settings.contrast?' lumi-contrast':'')+(settings.focus?' lumi-focus':'')+'"><div class="lumi-menu">'+(view==='hub'?'':btn('hub','← Главная'))+btn('profile','Настройки')+btn('board','Помощь / перерыв')+btn('focus-mode',settings.focus?'Обычный вид':'Режим фокуса')+'</div><p class="lumi-eyebrow">Индивидуальная поддержка</p><h1 tabindex="-1" id="lumi-title">'+esc(title)+'</h1><p>'+intro+'</p>'+inner+'</section>';
  if(screenChanged){
@@ -73,19 +73,20 @@ function layout(title,intro,inner){
 function panel(title,html){return '<section class="lumi-panel"><h2>'+title+'</h2>'+html+'</section>'}
 function open(next){view=next;result='';hint=false;confirmReset=false;casePick=-1;render()}
 function tiles(items){return '<div class="lumi-grid">'+items.map(function(x){return '<button class="lumi-tile lumi-catalog-tile" data-lumi="'+x[0]+'"><span aria-hidden="true" class="lumi-symbol">'+x[3]+'</span><strong>'+x[1]+'</strong><small>'+x[2]+'</small><span class="lumi-tile-link">Открыть <span aria-hidden="true">↗</span></span></button>'}).join('')+'</div>'}
+
+function winterIcon(k){
+ var a={spatial:'<path d="M32 6 55 19v27L32 59 9 46V19Z M9 19l23 13 23-13M32 32v27M32 6v26" fill="#9adbd31a" stroke="#bcebe7" stroke-width="1.7"/>',logic:'<path d="M25 8h14M28 8v18L12 50q-3 6 5 6h30q8 0 5-6L36 26V8M20 40q12-7 24 0" fill="#a8e7d31a" stroke="#c3e9e1" stroke-width="2"/><path d="M31 40q-3-15-13-17m13 13q3-14 14-17" stroke="#b7d8a1" fill="none" stroke-width="2"/>',route:'<path d="M32 11v48M12 17h36l9 8-9 8H12l-7-8zM13 38h38l-8 9H13z" fill="#bba683" stroke="#e9dcc0" stroke-width="1.4"/>',rest:'<path d="M9 29 32 9l23 20M15 28v29h34V28M25 57V38h14v19" fill="#dfceaa25" stroke="#e5d7b8" stroke-width="2"/><rect x="28" y="25" width="8" height="8" rx="2" fill="#f3d9a1"/>',petroom:'<g fill="#e1e9d8"><ellipse cx="15" cy="27" rx="7" ry="9" transform="rotate(-25 15 27)"/><ellipse cx="28" cy="16" rx="7" ry="9"/><ellipse cx="43" cy="18" rx="7" ry="9" transform="rotate(15 43 18)"/><ellipse cx="52" cy="32" rx="6" ry="8" transform="rotate(25 52 32)"/><path d="M16 48q0-9 16-17 17 7 18 18 0 9-10 7l-8-4-9 4q-7 2-7-8"/></g>',comfort:'<path d="M32 53Q8 38 11 15q18 5 21 24Q35 20 53 15q3 23-21 38ZM32 53V27" fill="#b4d7b328" stroke="#d4e5c4" stroke-width="2"/>',patterns:'<g fill="none" stroke="#c6e8df" stroke-width="2"><circle cx="18" cy="18" r="9"/><rect x="36" y="9" width="18" height="18" rx="4"/><rect x="9" y="36" width="18" height="18" rx="4"/><circle cx="45" cy="45" r="9"/></g>',practice:'<g stroke="#c6e8df" stroke-width="2" fill="none"><rect x="11" y="8" width="42" height="49" rx="6"/><path d="m18 22 4 4 7-8M34 22h12M18 37l4 4 7-8M34 37h12M18 49h28"/></g>',board:'<path d="M10 12h44v30H33L20 53V42H10Z" fill="#bce6d31a" stroke="#c9e8d9" stroke-width="2"/><path d="M20 25h24M20 32h17" stroke="#c9e8d9" stroke-width="2"/>',schedule:'<rect x="9" y="15" width="46" height="40" rx="6" fill="#bedbd11a" stroke="#c9e8d9" stroke-width="2"/><path d="M9 27h46M20 8v14M44 8v14M19 37h8M37 37h8M19 45h8" stroke="#c9e8d9" stroke-width="2"/>',situations:'<circle cx="32" cy="32" r="23" fill="#bce6d31a" stroke="#c9e8d9" stroke-width="2"/><path d="M24 24q0-9 8-9 9 0 9 8 0 5-9 11v5M32 47v2" stroke="#c9e8d9" stroke-width="3" stroke-linecap="round" fill="none"/>'};
+ return '<svg viewBox="0 0 64 64" aria-hidden="true" focusable="false">'+(a[k]||a.comfort)+'</svg>';
+}
+function winterCards(items){return '<div class="lumi-winter-grid">'+items.map(function(x){return '<button type="button" class="lumi-winter-card" data-lumi="'+x[0]+'"><span class="lumi-winter-icon">'+winterIcon(x[3]||x[0])+'</span><span class="lumi-winter-copy"><strong>'+esc(x[1])+'</strong><small>'+esc(x[2])+'</small></span><span class="lumi-winter-arrow" aria-hidden="true">→</span></button>'}).join('')+'</div>'}
+function winterProgress(){
+ var s=settings.stats||{},solved=Object.keys(s).reduce(function(n,k){return n+(Number(s[k].solved)||0)},0),hints=Object.keys(s).reduce(function(n,k){return n+(Number(s[k].hints)||0)},0);
+ return '<div class="lumi-winter-progress"><div><span>Выполнено заданий</span><strong>'+solved+'</strong></div><div><span>Подсказки</span><strong>'+hints+'</strong></div><div><span>Твой темп</span><strong>Без таймеров</strong></div><button class="lumi-btn" data-lumi="parent">Мой прогресс →</button></div>';
+}
 function hub(){
- var activities=[
- ['board','Сказать о потребности','Помощь, отказ, боль, перерыв, желания. Без правильных и неправильных ответов.','✋'],
- ['schedule','Сначала — потом','Визуальный план реальных повседневных действий.','☀'],
- ['situations','Что мне поможет?','Несколько безопасных способов решения одной жизненной ситуации.','◌'],
- ['patterns','Узоры и внимание','Небольшие задачи со знакомыми темами и нужным числом вариантов.','◇'],
- ['spatial','3D · Пространство','Собирай 3D-модели, восстанавливай детали и превращай чертежи в объём.','⬡'],
- ['logic','Лаборатория логики','Решай задачи на условия, правила, маршруты и планирование.','◈'],
- ['practice','Собери по шагам','Практические задачи: порядок действий, подготовка и планирование.','▤'],
- ['route','Маршруты и решения','Управляй фишкой, собирай ключи и планируй путь.','↗'],
- ['comfort','Мой комфорт','Выбрать способы поддержки, которые подходят лично тебе.','☘']
- ];
- layout('Мой маршрут','Выбери занятие и комфортный уровень сложности.', '<div class="lumi-welcome"><div class="lumi-welcome-copy"><span class="lumi-kicker">LUMI / STUDIO</span><h2>Пространство<br>для открытий.</h2><p>Играй, исследуй и развивай навыки в своём темпе. Без спешки и сравнения с другими.</p><div class="lumi-menu">'+btn('spatial','Начать исследовать')+btn('profile','Подстроить под себя')+'</div></div><div class="lumi-art" aria-hidden="true"><svg viewBox="0 0 240 200"><g fill="none" stroke="#718a77" stroke-width="1"><path d="M22 146 120 90 218 146 120 198Z"/><path d="M22 116 120 60 218 116 120 168Z"/><path d="M22 86 120 30 218 86 120 138Z"/><path d="M22 86v60m196-60v60M120 138v60"/></g><g stroke="#b1cbb4" stroke-width="1.2" stroke-linejoin="round"><path fill="#90aa93" d="m120 34 47 27-47 27-47-27Z"/><path fill="#496751" d="m73 61 47 27v52l-47-27Z"/><path fill="#63846b" d="m120 88 47-27v52l-47 27Z"/></g><circle cx="185" cy="33" r="3" fill="#b9cfb8"/></svg></div></div>'+petHome()+panel('Игровые направления',tiles(activities.slice(3,8)))+panel('Поддержка и общение',tiles([activities[0],activities[1],activities[2],activities[8]])+'<div class="lumi-menu">'+btn('parent','Для взрослых')+'</div>')+'<p class="lumi-home-note">Можно остановиться в любой момент. LUMI — образовательная среда, а не медицинский тест.</p>');
+ var core=[['spatial','3D · Пространство','Создавай объёмные модели и решай пространственные задачи.'],['logic','Лаборатория логики','Исследуй закономерности и решай головоломки.'],['route','Маршруты и решения','Планируй путь, обходи препятствия и собирай ключи.'],['petroom','Тихий уголок','Отдохни, побудь в спокойном месте.','rest'],['petroom','Питомцы','Выбери компаньона и уютную обстановку.'],['comfort','Мой комфорт','Подстрой пространство под себя.']];
+ var extra=[['patterns','Узоры и внимание','Найди закономерность.'],['practice','Собери по шагам','Выстрой последовательность действий.'],['board','Сказать о потребности','Карточки общения и помощи.'],['schedule','Сначала — потом','Создай понятный план дня.'],['situations','Что мне поможет?','Найди подходящий вариант поддержки.']];
+ layout('Мой маршрут','Выбери занятие и комфортный уровень сложности.','<div class="lumi-winter-top"><section class="lumi-welcome lumi-winter-hero"><div class="lumi-welcome-copy"><span class="lumi-winter-brand">'+winterIcon('comfort')+'<span>LUMI</span></span><p class="lumi-winter-tagline">Спокойное пространство для развития</p><h2>Добро пожаловать<br>в LUMI!</h2><p>Исследуй, учись, создавай и решай задачи в своём темпе — в спокойной и вдохновляющей атмосфере.</p><div class="lumi-menu">'+btn('spatial','▷ Начать')+btn('profile','Настроить')+'</div></div></section>'+petHome()+'</div>'+winterProgress()+winterCards(core)+'<section class="lumi-winter-more"><h2>Ещё занятия</h2>'+winterCards(extra)+'</section><p class="lumi-home-note">Можно остановиться в любой момент. LUMI — образовательная среда, а не медицинский тест.</p>');
 }
 function card(label,action,pressed){
  return '<button class="lumi-comm" type="button" data-lumi="'+action+'" data-value="'+esc(label)+'" aria-pressed="'+(!!pressed)+'">'+(settings.symbols?'<span class="lumi-symbol" aria-hidden="true">'+esc(symbols[label]||'●')+'</span>':'')+'<span>'+esc(label)+'</span></button>';
@@ -180,7 +181,7 @@ function profile(){
  panel('Как показывать задания','<h3>Число вариантов</h3>'+optionGroup('density',[[2,'2'],[3,'3'],[4,'4']])+
  '<h3>Сложность логических задач</h3>'+optionGroup('challenge',[[1,'Старт'],[2,'Последовательности'],[3,'Сложные узоры'],[4,'Головоломки']])+'<p class="lumi-caption">Выбор не связан с диагнозом, возрастом или интеллектом. Можно сразу переключиться на любой уровень.</p><h3>Подсказки</h3>'+optionGroup('guided',[[true,'Видны сразу'],[false,'По нажатию']])+
  '<h3>Карточки</h3>'+optionGroup('symbols',[[true,'Символ + слово'],[false,'Только слова']])+'<h3>Русская озвучка</h3><p class="lumi-caption">Используется доступный русский голос устройства. Нажми, чтобы проверить звучание.</p>'+optionGroup('speechRate',[['slow','Медленно'],['normal','Обычно'],['clear','Выразительно']])+'<div class="lumi-menu">'+btn('test-speech','Проверить озвучку')+btn('stop-speech','Остановить звук')+'</div>')+
- panel('Комфорт','<h3>Режим концентрации</h3><div class="lumi-menu">'+btn('focus-mode',settings.focus?'Фокус: включён':'Фокус: выключен')+'</div><p class="lumi-caption">Убирает декоративные элементы, оставляет инструкцию и само задание.</p><h3>Оформление</h3>'+optionGroup('skin',[['dark','Изумрудное'],['light','Светлое']])+'<div class="lumi-menu">'+btn('calm',settings.calm?'Минимум анимации: да':'Минимум анимации: нет')+btn('large',settings.large?'Крупные кнопки: да':'Крупные кнопки: нет')+btn('contrast',settings.contrast?'Контраст: повышенный':'Контраст: обычный')+'</div><p class="lumi-caption">Автоматических звуков и таймеров нет.</p>')+
+ panel('Комфорт','<h3>Режим концентрации</h3><div class="lumi-menu">'+btn('focus-mode',settings.focus?'Фокус: включён':'Фокус: выключен')+'</div><p class="lumi-caption">Убирает декоративные элементы, оставляет инструкцию и само задание.</p><h3>Оформление</h3><div class="lumi-menu">'+btn('winter-mode',settings.winter===false?'Зимний лес: выключен':'Зимний лес: включён')+'</div>'+optionGroup('skin',[['dark','Изумрудное'],['light','Светлое']])+'<div class="lumi-menu">'+btn('calm',settings.calm?'Минимум анимации: да':'Минимум анимации: нет')+btn('large',settings.large?'Крупные кнопки: да':'Крупные кнопки: нет')+btn('contrast',settings.contrast?'Контраст: повышенный':'Контраст: обычный')+'</div><p class="lumi-caption">Автоматических звуков и таймеров нет.</p>')+
  panel('Тихий уголок','<p>Питомцы и спокойные места отдыха. Режим фокуса скрывает их на главной.</p>'+btn('petroom','Настроить компаньона'))+
  panel('Интересы','<p>Тема нужна для знакомых примеров, а не для диагностики.</p>'+optionGroup('interest',[['animals','Животные'],['nature','Природа'],['space','Космос'],['transport','Транспорт']])));
 }
@@ -500,8 +501,8 @@ function petSVG(kind,pose,scene){
 function petHome(){
  if(settings.focus)return '';
  var p=petKey(),scene=PET_SCENES[settings.petScene]?settings.petScene:'forest',pose=PET_POSES[settings.petPose]?settings.petPose:'rest';
- if(p==='none')return '<section class="lumi-pet-home"><div><span class="lumi-kicker">Тихий уголок</span><h2>Выбери себе компаньона</h2><p>Котёнок, лисёнок или кролик. Можно просто посидеть рядом.</p>'+btn('petroom','Открыть уголок')+'</div><div class="lumi-pet-picture">'+petSVG('fox','rest','forest')+'</div></section>';
- return '<section class="lumi-pet-home"><div><span class="lumi-kicker">Твой компаньон</span><h2>'+PETS[p]+'</h2><p>'+PET_POSES[pose]+'. Можно заглянуть в тихий уголок в любое время.</p>'+btn('petroom','Зайти к питомцу')+'</div><div class="lumi-pet-picture">'+petSVG(p,pose,scene)+'</div></section>';
+ var name=p==='none'?'Лисёнок':PETS[p],photo=(p==='none'||p==='fox')&&pose==='rest'&&scene==='forest';
+ return '<section class="lumi-pet-home lumi-winter-pet"><h2>Твой питомец</h2><div class="lumi-pet-picture'+(photo?' lumi-winter-fox':'')+'">'+(photo?'<span class="lumi-fox-fallback">'+petSVG('fox','rest','forest')+'</span>':petSVG(p,pose,scene))+'</div><div class="lumi-pet-detail"><h3>'+esc(name)+'</h3><p>'+(p==='none'?'Выбери своего компаньона.':'Рядом с тобой в твоём темпе.')+'</p><p class="lumi-pet-status">'+(p==='none'?'Можно просто отдохнуть':PET_POSES[pose])+'</p>'+btn('petroom',p==='none'?'Выбрать питомца':'Зайти к питомцу')+'</div></section>';
 }
 function petRoom(){
  var p=petKey(),scene=PET_SCENES[settings.petScene]?settings.petScene:'forest',pose=PET_POSES[settings.petPose]?settings.petPose:'rest';
@@ -588,6 +589,7 @@ document.addEventListener('click',function(e){
  if(act==='challenge'){settings.challenge=Math.max(1,Math.min(4,Number(val)||1));resetSpace();resetLogic();resetRoute();patternIndex=0;patternSolved=false;practiceIndex=0;practicePicks=[];practiceFeedback='';practiceHint=false;practiceSolved=false;result='';lastAnswer=-1;save();render();return}
  if(act==='focus-mode'){settings.focus=!settings.focus;save();render();return}
  if(act==='petScene'){petAction('pet-scene',val);return}
+ if(act==='winter-mode'){settings.winter=settings.winter===false;save();render();return}
  if(act==='skin'){if(['dark','light'].includes(val)){settings.skin=val;save();render()}return}
  if(act==='speechRate'){if(['slow','normal','clear'].includes(val)){settings.speechRate=val;save();render()}return}
  if(act==='test-speech'){speak('Привет! Выбирай игру и занимайся в своём темпе.');return}

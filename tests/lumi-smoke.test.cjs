@@ -167,8 +167,8 @@ test('wrong choices get clear feedback and the correct pattern answer',()=>{
  assert.match(app.main.innerHTML,/lumi-answer-wrong/);
 });
 test('new cache names prevent serving stale individual activities offline',()=>{
-  assert.match(fs.readFileSync('public/sw.js','utf8'),/lumi-root-v15/);
-  assert.match(fs.readFileSync('public/lumi/sw.js','utf8'),/lumi-sub-v13/);
+  assert.match(fs.readFileSync('public/sw.js','utf8'),/lumi-root-v16/);
+  assert.match(fs.readFileSync('public/lumi/sw.js','utf8'),/lumi-sub-v14/);
   for (const worker of ['public/sw.js','public/lumi/sw.js']){
     assert.match(fs.readFileSync(worker,'utf8'),/specialized\.js/);
     assert.match(fs.readFileSync(worker,'utf8'),/specialized\.css/);

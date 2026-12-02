@@ -1,6 +1,6 @@
 /* Lumi service worker: isolated scope and cache from Reaktor. */
-const CACHE = 'lumi-sub-v13-20261202';
-const CORE = ['./','./index.html','./manifest.webmanifest','./icon.svg','./challenges.js','./specialized.js','./specialized.css','./privacy.html'];
+const CACHE = 'lumi-sub-v14-20261202';
+const CORE = ['./','./index.html','./manifest.webmanifest','./icon.svg','./challenges.js','./specialized.js','./specialized.css','./privacy.html','./winter-forest.svg','./winter-cabin.svg','./winter-fox.svg'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(CORE)).then(()=>self.skipWaiting()));
 });
