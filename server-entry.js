@@ -1,100 +1,18 @@
-process.env.PRESERVE_ADMIN_CONTENT = process.env.PRESERVE_ADMIN_CONTENT || '1';
-
-const quotaOptimizerPath = require.resolve('./server-ai-quota-optimizer');
-const quotaOptimizerFlag = `--require=${quotaOptimizerPath}`;
-if (!String(process.env.NODE_OPTIONS || '').includes(quotaOptimizerPath)) {
-  process.env.NODE_OPTIONS = [process.env.NODE_OPTIONS, quotaOptimizerFlag].filter(Boolean).join(' ');
-}
-require(quotaOptimizerPath);
-
-const database = require('./src/db');
-const { fastContentReady } = require('./src/startup-readiness');
-const originalRun = database.run;
-database.run = (sql, ...params) => originalRun(
-  sql.replace('updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP', 'updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP'),
-  ...params
-);
-
-require('./server-problem-moderation-patch');
-require('./server-community-chat-live-patch');
-require('./server-staff-chat-patch');
-require('./server-teacher-patch');
-
-async function ensureAiUsageStorage(){
-  const userIdType=database.dialect==='postgresql'?'BIGINT':'INTEGER';
-  const dateType=database.dialect==='postgresql'?'DATE':'TEXT';
-  await database.run(`CREATE TABLE IF NOT EXISTS ai_daily_usage (
-    user_id ${userIdType} NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-    usage_date ${dateType} NOT NULL,
-    request_count INTEGER NOT NULL DEFAULT 0 CHECK(request_count >= 0),
-    PRIMARY KEY(user_id, usage_date)
-  )`);
-  await database.run('CREATE INDEX IF NOT EXISTS idx_ai_daily_usage_date ON ai_daily_usage(usage_date)');
-}
-
-async function ensureAiCoachStorage(){
-  const userIdType=database.dialect==='postgresql'?'BIGINT':'INTEGER';
-  const timestampType=database.dialect==='postgresql'?'TIMESTAMP':'TEXT';
-  await database.run(`CREATE TABLE IF NOT EXISTS ai_coach_memory (
-    user_id ${userIdType} NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-    subject_slug TEXT NOT NULL,
-    memory_json TEXT NOT NULL DEFAULT '{}',
-    updated_at ${timestampType} NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    PRIMARY KEY(user_id, subject_slug)
-  )`);
-  await database.run('CREATE INDEX IF NOT EXISTS idx_ai_coach_memory_updated ON ai_coach_memory(updated_at)');
-}
-
-async function deepContentRepair(){
-  const {ensureExamLineBank}=require('./src/exam-line-bank');
-  const {ensureBiologyLineBank}=require('./src/biology-line-bank-runner');
-  const {ensureChemistryCourse}=require('./src/chemistry-course-upgrade');
-  const {ensureChemistryLineBank}=require('./src/chemistry-line-bank-runner');
-
-  // Rebuild/clean both subjects independently. A shortage of semantically unique
-  // biology tasks must never prevent retirement of stale chemistry line banks.
-  await ensureExamLineBank(database,{minimum:15});
-  await ensureChemistryCourse(database);
-
-  const chemistry=await ensureChemistryLineBank(database,{minimum:25});
-  if(!chemistry.ok)console.warn('Strict chemistry bank is below the 25-task target on some lines:',chemistry.lines.filter(x=>x.count<25));
-
-  const biology=await ensureBiologyLineBank(database,{minimum:25});
-  if(!biology.ok)console.warn('Strict biology bank is below the 25-task target on some lines:',biology.lines.filter(x=>x.count<25));
-
-  return {biology,chemistry};
-}
-
-let contentRepairRunning=false;
-async function repairContentInBackground(){
-  if(contentRepairRunning)return;
-  contentRepairRunning=true;
-  try{
-    const ready=await fastContentReady(database);
-    if(ready){
-      console.log('Background content check: banks are already healthy; rebuild skipped.');
-      return;
-    }
-    console.log('Background content repair: started after HTTP server became available.');
-    await deepContentRepair();
-    console.log('Background content repair: completed successfully.');
-  }catch(error){
-    // Content expansion must never take the web service down. The current bank
-    // remains usable and the next deploy/start can retry the repair.
-    console.error('background-content-repair',error);
-  }finally{
-    contentRepairRunning=false;
-  }
-}
-
-(async()=>{
-  await database.migrate();
-  await Promise.all([ensureAiUsageStorage(),ensureAiCoachStorage()]);
-
-  // Render requires the service to bind its HTTP port quickly. Building hundreds
-  // of exam tasks can take several minutes on the free instance, so start serving
-  // first and do the heavy content repair only after the gateway is live.
-  await require('./server-performance').start();
-  const repairDelay=Math.max(15000,Number(process.env.CONTENT_REPAIR_DELAY_MS)||60000);
-  setTimeout(()=>{ void repairContentInBackground(); },repairDelay);
-})().catch(error=>{console.error('startup',error);process.exit(1)});
+'use strict';
+const http=require('node:http'),fs=require('node:fs'),path=require('node:path');
+const root=__dirname,publicDir=path.join(root,'public');
+const types={'.html':'text/html; charset=utf-8','.js':'application/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.webmanifest':'application/manifest+json; charset=utf-8','.json':'application/json; charset=utf-8','.png':'image/png'};
+http.createServer((req,res)=>{
+ res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','no-referrer');res.setHeader('Cache-Control','no-store');
+ res.setHeader('Content-Security-Policy',"default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'");
+ if(!['GET','HEAD'].includes(req.method)){res.writeHead(405,{'Allow':'GET, HEAD'});return res.end();}
+ let pathname;try{pathname=decodeURIComponent(new URL(req.url,'http://localhost').pathname)}catch(e){res.writeHead(400);return res.end();}
+ if(['/health','/healthz','/api/health','/api/healthz','/ready','/readyz'].includes(pathname)){res.writeHead(200,{'Content-Type':'application/json'});return res.end(req.method==='HEAD'?'':JSON.stringify({ok:true,service:'lumi'}));}
+ if(pathname==='/lumi'){res.writeHead(308,{'Location':'/lumi/'});return res.end();}
+ let target=pathname==='/'||pathname==='/index.html'?path.join(root,'index.html'):path.resolve(publicDir,'.'+(pathname.endsWith('/')?pathname+'index.html':pathname));
+ if(target!==path.join(root,'index.html')&&!target.startsWith(publicDir+path.sep)){res.writeHead(404);return res.end();}
+ const mime=types[path.extname(target)];
+ if(!mime||!fs.existsSync(target)||!fs.statSync(target).isFile()){res.writeHead(404,{'Content-Type':'text/plain; charset=utf-8'});return res.end(req.method==='HEAD'?'':'Страница не найдена');}
+ res.writeHead(200,{'Content-Type':mime,'Content-Length':fs.statSync(target).size});if(req.method==='HEAD')return res.end();
+ fs.createReadStream(target).pipe(res);
+}).listen(Number(process.env.PORT)||10000,'0.0.0.0',()=>console.log('LUMI listening'));

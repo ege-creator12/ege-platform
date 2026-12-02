@@ -1,0 +1,10 @@
+const fs=require('node:fs');
+const path=require('node:path');
+const root=path.resolve(__dirname,'../..');
+const target=path.resolve(__dirname,'../www');
+fs.rmSync(target,{recursive:true,force:true});
+fs.mkdirSync(target,{recursive:true});
+fs.copyFileSync(path.join(root,'index.html'),path.join(target,'index.html'));
+const files=['challenges.js','icon.svg','manifest.webmanifest','sw.js','specialized.js','specialized.css','privacy.html'];
+for(const file of files)fs.copyFileSync(path.join(root,'public',file),path.join(target,file));
+console.log('Lumi offline web assets prepared for Capacitor:',target);

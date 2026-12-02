@@ -1,28 +1,17 @@
 {
-  "name": "ege-platform",
-  "version": "1.0.0",
+  "name": "lumi-learning-games",
   "private": true,
-  "description": "Платформа подготовки к ЕГЭ по биологии и химии",
+  "version": "1.0.0",
+  "description": "Calm, accessible browser-based educational games",
   "scripts": {
-    "dev": "node --watch server-entry.js",
+    "build": "node -e \"const fs=require('fs');fs.rmSync('dist',{recursive:true,force:true});fs.mkdirSync('dist',{recursive:true});fs.copyFileSync('index.html','dist/index.html');fs.cpSync('public','dist',{recursive:true,force:true})\"",
+    "test": "node --test tests/*.test.cjs",
+    "check:lumi": "node --check public/specialized.js && node --check public/lumi/specialized.js && npm test",
     "start": "node server-entry.js",
-    "seed": "node scripts/seed.js",
-    "import-content": "node scripts/import-content.js",
-    "audit:phase2": "node scripts/audit-phase2.js",
-    "check": "node scripts/check-js-syntax.js",
-    "test": "node --test --test-concurrency=1",
-    "audit:biology-theory": "node scripts/audit-biology-theory.js",
-    "audit:biology-questions": "node scripts/audit-biology-question-bank.js",
-    "audit:biology-exam-lines": "node scripts/audit-biology-exam-lines.js",
-    "audit:biology-mocks": "node scripts/audit-biology-mock-exams.js",
-    "audit:biology-quality": "node --test test/biology-quality.test.js",
-    "audit:chemistry-quality": "node --test test/chemistry-startup.test.js test/chemistry-quality.test.js test/chemistry-depth-v2.test.js test/chemistry-mastery-v2.test.js test/chemistry-fipi-curriculum.test.js test/chemistry-ege-formats.test.js test/chemistry-coverage-2027.test.js test/chemistry-navigation-performance.test.js test/chemistry-mock-exams.test.js test/chemistry-course-db.test.js",
-    "postinstall": "npm run check"
+    "dev": "node --watch server-entry.js",
+    "check": "npm run check:lumi"
   },
   "engines": {
-    "node": ">=22.5"
-  },
-  "dependencies": {
-    "pg": "^8.16.3"
+    "node": ">=18"
   }
 }

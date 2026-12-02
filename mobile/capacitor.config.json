@@ -1,0 +1,11 @@
+{
+  "appId": "com.lumi.learninggames",
+  "appName": "Lumi",
+  "webDir": "www",
+  "ios": {
+    "contentInset": "always"
+  },
+  "android": {
+    "backgroundColor": "#f5f8f6"
+  }
+}
