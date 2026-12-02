@@ -25,5 +25,19 @@ function parse(input){
  return fail('Пока понимаю сообщения через Telegram, звонки, будильники, напоминания, поиск и открытие приложений. Например: «Напиши маме, что я скоро дома».')
 }
 function tgLink(username,message){let u=String(username||'').trim().replace(/^@/,'');if(!/^[a-zA-Z0-9_]{5,32}$/.test(u))return null;return 'https://t.me/'+u+'?text='+encodeURIComponent(message)}
-return {parse,recipient,tgLink};
+function phoneNumber(value){const s=String(value||'').trim();if(!/^\+?[\d ()-]+$/.test(s))return null;const p=s.replace(/[ ()-]/g,'');return /^\+?\d{5,15}$/.test(p)?p:null}
+function shortcutLink(name,p){return 'shortcuts://run-shortcut?name='+encodeURIComponent(name)+'&input=text&text='+encodeURIComponent(JSON.stringify(p))}
+function destination(p,contacts){
+ if(!p||p.ok!==true||!p.params||p.requiresConfirmation!==true)return null;
+ const x=p.params,c=contacts&&Object.prototype.hasOwnProperty.call(contacts,x.recipient)?contacts[x.recipient]:null;
+ if(p.action==='telegram'){const link=tgLink(c&&c.username||(/^@[a-zA-Z0-9_]{5,32}$/.test(x.recipient)?x.recipient:''),x.message);return link?{url:link,label:'Открыть черновик в Telegram'}:null}
+ if(p.action==='call'){const number=phoneNumber(c&&c.phone||x.recipient);return number?{url:'tel:'+number,label:'Позвонить '+number}:null}
+ if(p.action==='alarm'&&/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(x.time))return {url:shortcutLink('NEVARR Actions',p),label:'Поставить будильник'};
+ if(p.action==='reminder'&&typeof x.title==='string'&&x.title.trim())return {url:shortcutLink('NEVARR Reminder',p),label:'Добавить напоминание через iOS',optional:true};
+ if(p.action==='search'&&typeof x.query==='string')return {url:'https://www.google.com/search?q='+encodeURIComponent(x.query),label:'Открыть поиск'};
+ const direct={telegram:'tg://',youtube:'https://www.youtube.com/',safari:'https://www.google.com/',maps:'https://maps.apple.com/',music:'https://music.apple.com/'};
+ if(p.action==='open_app'&&Object.prototype.hasOwnProperty.call(direct,x.app))return {url:direct[x.app],label:'Открыть '+x.app};
+ return null;
+}
+return {parse,recipient,tgLink,phoneNumber,destination};
 });

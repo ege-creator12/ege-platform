@@ -7,7 +7,7 @@ function json(res,status,body){res.writeHead(status,{'Content-Type':'application
 const server=http.createServer((req,res)=>{
  res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','no-referrer');res.setHeader('Cache-Control','no-store');res.setHeader('X-Frame-Options','DENY');res.setHeader('Content-Security-Policy',"default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'");res.setHeader('Permissions-Policy','microphone=(self)');
  let pathname;try{pathname=new URL(req.url,'http://localhost').pathname}catch{return json(res,400,{error:'bad request'})}
- if(pathname==='/health'||pathname==='/healthz')return json(res,200,{ok:true,service:'NEVARR',version:'0.1.0'});
+ if(pathname==='/health'||pathname==='/healthz')return json(res,200,{ok:true,service:'NEVARR',version:'0.2.0'});
  if(pathname==='/api/plan'&&req.method==='POST'){
   if(!String(req.headers['content-type']||'').toLowerCase().startsWith('application/json'))return json(res,415,{error:'JSON required'});
   let chunks=[],size=0,large=false;req.on('data',c=>{size+=c.length;if(size>8192){large=true;chunks=[]}else if(!large)chunks.push(c)});req.on('end',()=>{if(large)return json(res,413,{error:'request too large'});try{const data=JSON.parse(Buffer.concat(chunks).toString('utf8'));return json(res,200,parse(data&&data.text))}catch{return json(res,400,{error:'invalid JSON'})}});req.on('error',()=>{if(!res.headersSent)json(res,400,{error:'request failed'})});return;

@@ -1,2 +1,5 @@
 # NEVARR 0.1
 Personal iPhone assistant, local rule-based command planning in Russian. No Gemini calls, database, analytics, account secrets, or arbitrary shell commands. Telegram drafts require a configured username and manual send. For system actions create the NEVARR Actions shortcut on iPhone using /setup.html. API /api/plan POST {text} returns an allowlisted action plan, not actual execution. npm start; npm test. Render auto-deploys main. Existing environment variables are untouched. No API key is read or exposed. Gemini is not enabled; check provider eligibility before any future integration.
+
+## 0.2
+Hybrid dispatch: locally saved phone and Telegram aliases, safe direct links with confirmation, existing NEVARR Actions reserved for alarms only, optional separate NEVARR Reminder. Back Tap launches the web assistant via an Open URL shortcut; no signed shortcut distribution or automatic mic. No external AI calls. Sources: https://core.telegram.org/api/links ; https://developer.apple.com/library/archive/featuredarticles/iPhoneURLScheme_Reference/PhoneLinks/PhoneLinks.html ; https://support.apple.com/en-euro/guide/shortcuts/apd897693606/ios
